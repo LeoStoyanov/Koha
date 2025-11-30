@@ -3083,6 +3083,7 @@ sub _FixOverduesOnReturn {
 =head2 _GetCircControlBranch
 
    my $circ_control_branch = _GetCircControlBranch($item, $patron);
+   my $circ_control_branch = _GetCircControlBranch($item, $patron, $library_id);
 
 Internal function :
 
@@ -3094,15 +3095,18 @@ C<$item> is an item object.
 
 C<$patron> is a patron object.
 
+C<$library_id> is an optional library code to use when CircControl is set to
+PickupLibrary. If not provided, defaults to C4::Context->userenv->{'branch'}.
+
 =cut
 
 sub _GetCircControlBranch {
-    my ( $item, $patron ) = @_;
+    my ( $item, $patron, $library_id ) = @_;
     my $circcontrol = C4::Context->preference('CircControl');
     my $branch;
 
-    if ( $circcontrol eq 'PickupLibrary' and ( C4::Context->userenv and C4::Context->userenv->{'branch'} ) ) {
-        $branch = C4::Context->userenv->{'branch'};
+    if ( $circcontrol eq 'PickupLibrary' ) {
+        $branch = $library_id || ( C4::Context->userenv ? C4::Context->userenv->{'branch'} : undef );
     } elsif ( $circcontrol eq 'PatronLibrary' ) {
         $branch = $patron->branchcode;
     } else {

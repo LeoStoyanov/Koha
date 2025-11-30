@@ -339,6 +339,11 @@
     summary: Get renewability for a checkout
     parameters:
       - $ref: "../swagger.yaml#/parameters/checkout_id_pp"
+      - name: library_id
+        in: query
+        description: Internal library identifier to use as the active branch for circulation control when CircControl is set to PickupLibrary. If not provided, defaults to the checkout's branch.
+        required: false
+        type: string
     produces:
       - application/json
     responses:

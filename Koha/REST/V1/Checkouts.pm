@@ -423,11 +423,14 @@ sub allows_renewal {
         my $renewable = Mojo::JSON->false;
         $renewable = Mojo::JSON->true if $can_renew;
 
+        my $library_id = $c->param('library_id');
+        my $branchcode = C4::Circulation::_GetCircControlBranch( $checkout->item,  $checkout->patron, $library_id );
+
         my $rule = Koha::CirculationRules->get_effective_rule(
             {
                 categorycode => $checkout->patron->categorycode,
                 itemtype     => $checkout->item->effective_itemtype,
-                branchcode   => $checkout->branchcode,
+                branchcode   => $branchcode,
                 rule_name    => 'renewalsallowed',
             }
         );
